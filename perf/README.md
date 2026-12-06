@@ -65,6 +65,8 @@ memory sampled during the run. CPU is per core, so 200 % means both vCPUs are
 busy. k6 runs on `K6_CPUSET` (default `4-15`) so it does not steal CPU from
 the stack.
 
+Baseline numbers and the improvement plan are in [BASELINE.md](BASELINE.md).
+
 ## Caveats
 
 - Desktop cores are faster than most VPS vCPUs. Treat local throughput as an
