@@ -21,7 +21,10 @@ const ok = (name) => ({ [`${name} is 200`]: (r) => r.status === 200 })
  * project screenshots a visitor loads by scrolling. Call from `setup()`.
  */
 export function discoverHomeAssets() {
-  const html = http.get(`${BASE_URL}/`, { headers: HEADERS }).body || ''
+  // Scenarios discard bodies by default; this one request needs it.
+  const html =
+    http.get(`${BASE_URL}/`, { headers: HEADERS, responseType: 'text' }).body ||
+    ''
   const paths = new Set()
   for (const [, path] of html.matchAll(ASSET)) paths.add(path)
   if (paths.size === 0) throw new Error(`No assets found on ${BASE_URL}/`)
