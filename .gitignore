@@ -29,3 +29,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 api/data/
+
+# k6 performance results
+/perf/results/

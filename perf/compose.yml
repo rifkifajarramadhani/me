@@ -1,0 +1,90 @@
+# Production-parity stack for k6 performance tests. Not for deployment.
+#
+# Builds the same image targets as production and pins every container to the
+# same two logical CPUs, so the stack competes for CPU the way it does on the
+# 2 vCPU / 4 GB VPS. Run k6 on other CPUs (perf/run.sh does this).
+name: me-perf
+
+x-vps: &vps
+  # Two hyperthreads of one physical core, the usual shape of 2 VPS vCPUs.
+  cpuset: ${PERF_CPUSET:-0,1}
+  restart: "no"
+
+services:
+  # Stands in for Traefik: one origin, the production routing rules, keep-alive
+  # to the upstreams. No TLS and no rate limit, so tests measure the origin.
+  edge:
+    <<: *vps
+    image: nginx:1.30-alpine
+    mem_limit: 128m
+    volumes:
+      - ./edge.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${PERF_PORT:-8080}:80"
+    depends_on:
+      web: { condition: service_healthy }
+      blog: { condition: service_healthy }
+      api: { condition: service_healthy }
+
+  web:
+    <<: *vps
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+      target: static
+      args:
+        PUBLISHING_PROFILE: apex
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  blog:
+    <<: *vps
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+      target: server
+      args:
+        PUBLISHING_PROFILE: apex
+    environment:
+      CMS_API_TARGET: http://api:3000
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:4321/').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *vps
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+      target: production
+    # Only GITHUB_CONTRIBUTIONS_TOKEN matters here; without it the
+    # contributions endpoint answers 503 and its numbers mean nothing.
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # Sign-in is out of scope. Placeholders satisfy the production config check.
+      CMS_ORIGIN: https://perf.invalid
+      CMS_GITHUB_CLIENT_ID: perf
+      CMS_GITHUB_CLIENT_SECRET: perf
+      CMS_GITHUB_OWNER_ID: "1"
+      CMS_DATABASE_PATH: /data/cms.sqlite
+    volumes:
+      - perf-data:/data
+      - ./seed.ts:/app/api/perf-seed.ts:ro
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  perf-data:
