@@ -16,7 +16,10 @@
     "typecheck": "bun run --cwd web typecheck && bun run --cwd api typecheck",
     "test": "bun run --cwd web test && bun run --cwd api test",
     "verify:publishing": "bun run --cwd web verify:publishing",
-    "check": "bun run lint && bun run typecheck && bun run test && bun run verify:publishing"
+    "check": "bun run lint && bun run typecheck && bun run test && bun run verify:publishing",
+    "perf:up": "docker compose -f perf/compose.yml up -d --build --wait && docker compose -f perf/compose.yml exec api bun perf-seed.ts",
+    "perf:down": "docker compose -f perf/compose.yml down -v",
+    "perf": "bash perf/run.sh"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "^8.72.2",

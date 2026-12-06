@@ -56,7 +56,9 @@ function document() {
       content.push({
         type: 'codeBlock',
         attrs: { language: 'ts' },
-        content: [text(`const ${word()} = await ${word()}(${word()})\n`.repeat(6))],
+        content: [
+          text(`const ${word()} = await ${word()}(${word()})\n`.repeat(6)),
+        ],
       })
       content.push({
         type: 'bulletList',
