@@ -21,7 +21,8 @@ const PROJECTS: {
     name: 'Sportsmans Warehouse',
     featured: true,
     tags: ['Vue', 'Node.js', 'Tailwind', 'Payment Gateway'],
-    description: `This application is designed to enhance your outdoor shopping experience at Sportsman’s Warehouse. The main feature allows customers to easily browse and purchase a wide range of outdoor gear, including fishing, hunting, and camping equipment. With a secure payment gateway, you can confidently process transactions and manage your orders seamlessly. Whether you're looking for the latest gear or expert advice, our app makes it simple to gear up for your next adventure with just a few taps.`,
+    description:
+      'The online store for Sportsman’s Warehouse, a South African sporting goods retailer. I owned the Template Builder module end to end for the store’s redesign. Shoppers search the range, choose their local store, pay through a secure gateway, and track their orders.',
     liveLink: 'https://www.sportsmanswarehouse.co.za/',
     previewImage: 'sportsmans-warehouse/1.png',
     repoUrl: '#',
@@ -30,7 +31,8 @@ const PROJECTS: {
     name: 'Outdoor Warehouse',
     featured: false,
     tags: ['Vue', 'Node.js', 'Tailwind', 'E-commerce'],
-    description: `This app is designed to help customers easily shop for outdoor gear at Sportsman’s Warehouse. The main feature allows users to browse a wide selection of equipment for fishing, hunting, camping, and more. With a secure payment gateway, you can effortlessly order and pay for your items, ensuring a smooth transaction process. Whether you’re gearing up for your next adventure or seeking expert advice, our app simplifies your shopping experience, making it easier than ever to get outdoors!`,
+    description:
+      'The online store for Outdoor Warehouse, a South African camping and outdoor retailer. I work on it across the stack with Vue, Node.js, and Tailwind. Customers shop by product or by activity, read expert advice, find a store, and track their orders.',
     liveLink: 'https://www.outdoorwarehouse.co.za/',
     previewImage: 'outdoor-warehouse/1.png',
     repoUrl: '#',
