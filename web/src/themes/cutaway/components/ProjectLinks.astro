@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  name: string
+  repoUrl: string
+  liveLink: string
+}
+
+const { name, repoUrl, liveLink } = Astro.props
+const links = [
+  { href: liveLink, label: 'Open the live site' },
+  { href: repoUrl === '#' ? '' : repoUrl, label: 'View the source' },
+].filter(({ href }) => href)
+---
+
+<p class="links">
+  {
+    links.map(({ href, label }) => (
+      <a class="text-link" href={href} target="_blank" rel="noopener noreferrer">
+        {label}
+        <span class="visually-hidden"> of {name} (opens in a new tab)</span>
+        <Icon name="arrow-up-right" size={18} />
+      </a>
+    ))
+  }
+</p>
+
+<style>
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 1.5rem;
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import ProjectLinks from '../ProjectLinks.astro'
+import { PRODUCTS } from '../../data/products'
+import { screenshotUrl } from '../../data/screenshot'
+import PROJECTS from '@/data/projects'
+
+// The hero already opens up Rifki's own products, so client work leads here.
+const own = new Set(PRODUCTS.map(({ name }) => name))
+const plates = PROJECTS.filter(({ featured }) => featured).sort(
+  (a, b) => Number(own.has(a.name)) - Number(own.has(b.name)),
+)
+const rest = PROJECTS.filter(({ featured }) => !featured)
+---
+
+<section id="work" class="section wrap" aria-labelledby="work-title">
+  <h2 id="work-title" class="section-title">Selected work</h2>
+
+  <div class="stack">
+    {
+      plates.map((project, index) => (
+        <article class="plate" style={`--index: ${index}`}>
+          <img
+            src={screenshotUrl(project.previewImage)}
+            alt={`${project.name} interface`}
+            width="1440"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="copy">
+            <h3>{project.name}</h3>
+            {project.tags && <p class="tags">{project.tags.join(', ')}</p>}
+            <p>{project.description}</p>
+            <ProjectLinks {...project} />
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <h3 class="more">More work</h3>
+  <ul class="rows">
+    {
+      rest.map((project) => (
+        <li>
+          <div>
+            <h4>{project.name}</h4>
+            {project.tags && <p class="tags">{project.tags.join(', ')}</p>}
+          </div>
+          <p>{project.description}</p>
+          <ProjectLinks {...project} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .stack {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .plate {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem;
+    padding: clamp(1rem, 2.4vw, 2.25rem);
+    border: 1px solid var(--line-soft);
+    border-top-color: var(--line);
+    /* The plate's own thickness, lit from the front as in the hero drawing. */
+    border-bottom: 10px solid var(--edge-lit);
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--plate-lit), var(--plate-shade));
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+  }
+
+  .copy {
+    max-width: 65ch;
+  }
+
+  .tags {
+    margin-top: 0.5rem;
+    color: var(--brass);
+    font-weight: 500;
+  }
+
+  .copy > p:nth-of-type(2) {
+    margin-block: 1rem 0.75rem;
+  }
+
+  .more {
+    margin-block: clamp(3.5rem, 6vw, 6rem) 1rem;
+  }
+
+  .rows li {
+    display: grid;
+    gap: 0.75rem 2.5rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  h4 {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .rows li > p:nth-of-type(1) {
+    max-width: 65ch;
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .plate {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 3.5vw, 3.5rem);
+    }
+
+    .rows li {
+      grid-template-columns: 4fr 7fr 3fr;
+    }
+
+    .rows :global(.links) {
+      justify-content: flex-end;
+      margin-top: -0.5rem;
+    }
+  }
+
+  /* Plates pile up while scrolling, when a whole one fits the window. */
+  @media (min-width: 64rem) and (min-height: 45rem) {
+    .plate {
+      position: sticky;
+      top: calc(var(--header) + 1rem + var(--index) * 0.75rem);
+      min-height: min(34rem, 100svh - var(--header) - 6.5rem);
+    }
+
+    /* A focused link must not stay covered by the plates above it. */
+    .plate:has(:focus-visible) {
+      z-index: 1;
+    }
+  }
+</style>

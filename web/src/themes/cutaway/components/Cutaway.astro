@@ -1,7 +1,7 @@
 ---
 import PlateArt from './PlateArt.astro'
 import type { Layer } from '../data/products'
-import { createSitePublishing } from '@/lib/site-publishing'
+import { screenshotUrl } from '../data/screenshot'
 
 interface Props {
   id: string
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { id, layers, image, class: className } = Astro.props
-const src = createSitePublishing().publicPath(image)
+const src = screenshotUrl(image)
 
 /*
  * A plate is 520 by 330 in its own space. Tilting maps it to a diamond whose

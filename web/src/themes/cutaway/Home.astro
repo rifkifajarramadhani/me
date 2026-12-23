@@ -3,6 +3,7 @@ import Layout from './layouts/Layout.astro'
 import Header from './components/Header.astro'
 import Footer from './components/Footer.astro'
 import Hero from './components/sections/Hero.astro'
+import Work from './components/sections/Work.astro'
 import { createSitePublishing } from '@/lib/site-publishing'
 import { serializeJsonLd } from '@/lib/json-ld'
 import { alternateSiteNames, jobTitle, name, socialLinks } from '@/lib/site'
@@ -42,6 +43,7 @@ const jsonLd = {
   <Header />
   <main id="main">
     <Hero />
+    <Work />
   </main>
   <Footer />
 </Layout>
