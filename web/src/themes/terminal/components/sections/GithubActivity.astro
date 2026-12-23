@@ -289,7 +289,7 @@ const hasActivityApi = createSitePublishing().profile === 'apex'
 </style>
 
 <script>
-  import { mountGithubActivity } from '@/themes/terminal/lib/github-activity'
+  import { mountGithubActivity } from '@/lib/github-activity'
 
   const panel = document.querySelector<HTMLElement>('[data-github-activity]')
   if (panel) mountGithubActivity(panel)
