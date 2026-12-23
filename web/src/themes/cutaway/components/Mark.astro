@@ -1,0 +1,19 @@
+---
+interface Props {
+  size?: number
+}
+
+const { size = 44 } = Astro.props
+---
+
+<!-- The approved RF mark, without its own background and with a brass cursor. -->
+<svg width={size} height={size} viewBox="40 104 432 336" aria-hidden="true">
+  <path
+    fill="currentColor"
+    fill-rule="evenodd"
+    d="M64 128h112c36 0 60 24 60 58v42c0 28-16 48-44 55l52 69h-58l-51-68h-23v68H64V128Zm48 48v64h60c10 0 16-6 16-16v-32c0-10-6-16-16-16h-60Z"
+  ></path>
+  <path fill="currentColor" d="M288 128h160v48H336v48h92v48h-92v80h-48V128Z"
+  ></path>
+  <path fill="var(--brass)" d="M288 384h64v32h-64z"></path>
+</svg>

@@ -1,0 +1,71 @@
+---
+import '../styles/theme.css'
+import fontUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { name } from '@/lib/site'
+import { publishedPathname } from '@/lib/site-theme'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  noindex?: boolean
+}
+
+const publishing = createSitePublishing()
+const metadata = publishing.resolveDocument({
+  pathname: publishedPathname(Astro.url.pathname),
+  ...Astro.props,
+})
+const { assets } = publishing
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/png" sizes="96x96" href={assets.favicon96} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={assets.faviconSvg} />
+    <link rel="icon" href={assets.faviconIco} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href={assets.favicon32} />
+    <link rel="icon" type="image/png" sizes="16x16" href={assets.favicon16} />
+    <link rel="apple-touch-icon" sizes="180x180" href={assets.appleTouchIcon} />
+    <link rel="manifest" href={assets.manifest} />
+    <meta name="theme-color" content="#121c28" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <meta name="robots" content={metadata.robots} />
+    <link rel="canonical" href={metadata.canonicalUrl} />
+    <link rel="sitemap" type="application/xml" href={assets.sitemap} />
+    <meta property="og:title" content={metadata.title} />
+    <meta property="og:description" content={metadata.description} />
+    <meta property="og:url" content={metadata.canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:image" content={metadata.ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={metadata.socialImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={metadata.title} />
+    <meta name="twitter:description" content={metadata.description} />
+    <meta name="twitter:image" content={metadata.twitterImageUrl} />
+    <meta name="twitter:image:alt" content={metadata.socialImageAlt} />
+    <link rel="preload" as="font" type="font/woff2" href={fontUrl} crossorigin />
+    <script is:inline>
+      // Dark is this theme's look, so only a visitor's own choice changes it.
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.add('light')
+        }
+      } catch {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

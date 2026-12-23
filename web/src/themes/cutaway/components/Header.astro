@@ -1,0 +1,268 @@
+---
+import Icon from './Icon.astro'
+import Mark from './Mark.astro'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { name, socialLinks } from '@/lib/site'
+import { publishedPathname } from '@/lib/site-theme'
+
+const publishing = createSitePublishing()
+const home = publishing.publicPath()
+const pathname = publishedPathname(Astro.url.pathname).replace(/\/?$/, '/')
+const onHome = pathname === home
+// Off the homepage, section anchors must point back to it.
+const section = (id: string) => (onHome ? `#${id}` : `${home}#${id}`)
+const blogPath = publishing.publicPath('blog/')
+
+const links = [
+  { href: section('work'), label: 'Work' },
+  { href: section('experience'), label: 'Experience' },
+  { href: section('skills'), label: 'Skills' },
+  { href: section('about'), label: 'About' },
+  ...(publishing.hasBlog
+    ? [{ href: blogPath, label: 'Blog', current: pathname.startsWith(blogPath) }]
+    : []),
+  { href: publishing.assets.resume, label: 'Resume', newTab: true },
+]
+---
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="header" data-header>
+  <div class="wrap bar">
+    <a class="home" href={onHome ? '#top' : home} aria-label={`${name}, home`}>
+      <Mark />
+    </a>
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <ul>
+        {
+          links.map(({ href, label, current, newTab }) => (
+            <li>
+              <a
+                href={href}
+                aria-current={current ? 'page' : undefined}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'noopener noreferrer' : undefined}
+              >
+                {label}
+                {newTab && (
+                  <span class="visually-hidden"> (PDF, opens in a new tab)</span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <button class="icon-button" type="button" data-mode-toggle hidden>
+      <span class="to-light"><Icon name="sun" /></span>
+      <span class="to-dark"><Icon name="moon" /></span>
+    </button>
+    <a class="action email" href={socialLinks.email}>Email Rifki</a>
+    <button
+      class="icon-button menu-button"
+      type="button"
+      aria-controls="site-nav"
+      aria-expanded="false"
+      aria-label="Menu"
+      data-menu-toggle
+      hidden
+    >
+      <span class="when-closed"><Icon name="menu" size={24} /></span>
+      <span class="when-open"><Icon name="close" size={24} /></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 60;
+    top: 0.75rem;
+    left: var(--gutter);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius);
+    background: var(--brass);
+    color: var(--on-brass);
+    font-weight: 650;
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  .header {
+    position: sticky;
+    z-index: 50;
+    top: 0;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 300ms var(--ease-out),
+      border-color 300ms var(--ease-out);
+  }
+
+  .header[data-scrolled='true'],
+  .header[data-open='true'] {
+    border-color: var(--line-soft);
+    background: var(--ground);
+  }
+
+  .bar {
+    display: flex;
+    min-height: var(--header);
+    align-items: center;
+    gap: clamp(0.25rem, 1vw, 0.75rem);
+  }
+
+  .home {
+    display: grid;
+    min-height: 2.75rem;
+    margin-right: auto;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .nav ul {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2rem);
+    margin-right: 1rem;
+  }
+
+  .nav a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .nav a[aria-current='page'] {
+    color: var(--brass);
+  }
+
+  .icon-button {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: var(--radius);
+  }
+
+  .icon-button[hidden] {
+    display: none;
+  }
+
+  .icon-button:hover {
+    color: var(--brass-strong);
+  }
+
+  .email {
+    margin-left: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .to-dark,
+  :global(:root.light) .to-light,
+  .when-open,
+  [aria-expanded='true'] .when-closed {
+    display: none;
+  }
+
+  :global(:root.light) .to-dark,
+  [aria-expanded='true'] .when-open {
+    display: block;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  @media (max-width: 59.99rem) {
+    .menu-button:not([hidden]) {
+      display: grid;
+    }
+
+    /* Without JavaScript there is no menu button, so the links wrap instead. */
+    .bar:has(.menu-button[hidden]) {
+      flex-wrap: wrap;
+    }
+
+    .bar:has(.menu-button:not([hidden])) .nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      max-height: calc(100svh - var(--header));
+      overflow-y: auto;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--ground);
+    }
+
+    .header:not([data-open='true']) .bar:has(.menu-button:not([hidden])) .nav {
+      display: none;
+    }
+
+    .bar:has(.menu-button:not([hidden])) .nav ul {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0.5rem var(--gutter) 1.5rem;
+    }
+
+    .bar:has(.menu-button:not([hidden])) .nav a {
+      min-height: 3.25rem;
+      font-size: var(--text-lg);
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement
+  const header = document.querySelector<HTMLElement>('[data-header]')
+  const menu = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]')
+  const mode = header?.querySelector<HTMLButtonElement>('[data-mode-toggle]')
+
+  if (header && menu && mode) {
+    const setOpen = (open: boolean) => {
+      header.dataset.open = String(open)
+      menu.setAttribute('aria-expanded', String(open))
+    }
+    menu.hidden = false
+    menu.addEventListener('click', () =>
+      setOpen(menu.getAttribute('aria-expanded') !== 'true'),
+    )
+    header.querySelector('nav')?.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false)
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || header.dataset.open !== 'true') return
+      setOpen(false)
+      menu.focus()
+    })
+
+    const labelMode = () =>
+      mode.setAttribute(
+        'aria-label',
+        root.classList.contains('light')
+          ? 'Switch to dark mode'
+          : 'Switch to light mode',
+      )
+    mode.hidden = false
+    mode.addEventListener('click', () => {
+      const light = root.classList.toggle('light')
+      try {
+        localStorage.setItem('theme', light ? 'light' : 'dark')
+      } catch {
+        // Storage can be blocked; the choice then lasts for this page.
+      }
+      labelMode()
+    })
+    labelMode()
+
+    const syncScrolled = () => {
+      header.dataset.scrolled = String(window.scrollY > 8)
+    }
+    window.addEventListener('scroll', syncScrolled, { passive: true })
+    syncScrolled()
+  }
+</script>

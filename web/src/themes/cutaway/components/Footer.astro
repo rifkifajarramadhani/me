@@ -1,0 +1,60 @@
+---
+import { createSitePublishing } from '@/lib/site-publishing'
+import { jobTitle, name, socialLinks } from '@/lib/site'
+
+const { assets } = createSitePublishing()
+const year = new Date().getFullYear()
+const links = [
+  { href: socialLinks.github, label: 'GitHub' },
+  { href: socialLinks.linkedin, label: 'LinkedIn' },
+  { href: assets.resume, label: 'Resume' },
+]
+---
+
+<footer class="footer">
+  <div class="wrap row">
+    <p>© {year} {name}, {jobTitle}</p>
+    <ul>
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {label}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--section);
+    border-top: 1px solid var(--line-soft);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    text-decoration: none;
+  }
+</style>
