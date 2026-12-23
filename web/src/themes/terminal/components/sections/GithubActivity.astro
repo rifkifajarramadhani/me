@@ -1,5 +1,5 @@
 ---
-import SectionHeading from '@/components/SectionHeading.astro'
+import SectionHeading from '@/themes/terminal/components/SectionHeading.astro'
 import { createSitePublishing } from '@/lib/site-publishing'
 import { socialLinks } from '@/lib/site'
 
@@ -289,7 +289,7 @@ const hasActivityApi = createSitePublishing().profile === 'apex'
 </style>
 
 <script>
-  import { mountGithubActivity } from '@/lib/github-activity'
+  import { mountGithubActivity } from '@/themes/terminal/lib/github-activity'
 
   const panel = document.querySelector<HTMLElement>('[data-github-activity]')
   if (panel) mountGithubActivity(panel)

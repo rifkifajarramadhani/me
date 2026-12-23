@@ -33,15 +33,28 @@ const cms = {
       if (command === 'dev') updateConfig({ trailingSlash: 'ignore' })
 
       adminRoutes.forEach((route) => injectRoute(route))
+    },
+  },
+}
+
+const siteThemes = {
+  name: 'site-themes',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      const theme = './src/themes/terminal'
+      injectRoute({ pattern: '/', entrypoint: `${theme}/Home.astro` })
+      injectRoute({ pattern: '/404', entrypoint: `${theme}/NotFound.astro` })
+      if (!publishing.hasBlog) return
+
       // Published posts render on demand so publishing needs no rebuild.
       injectRoute({
         pattern: '/blog',
-        entrypoint: './src/blog/BlogIndex.astro',
+        entrypoint: `${theme}/BlogIndex.astro`,
         prerender: false,
       })
       injectRoute({
         pattern: '/blog/[slug]',
-        entrypoint: './src/blog/BlogPost.astro',
+        entrypoint: `${theme}/BlogPost.astro`,
         prerender: false,
       })
     },
@@ -57,6 +70,7 @@ export default defineConfig({
   adapter: publishing.hasBlog ? node({ mode: 'standalone' }) : undefined,
   integrations: [
     sitemap(publishing.sitemap),
+    siteThemes,
     ...(publishing.hasBlog ? [cms] : []),
   ],
   vite: {

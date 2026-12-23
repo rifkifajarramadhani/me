@@ -1,6 +1,7 @@
-@import 'tailwindcss';
-@import '../../../shared/tokens.css';
-@import '../../../shared/prose.css';
+/* Scan only this theme, so another theme's classes never reach its CSS. */
+@import 'tailwindcss' source('../');
+@import '../../../../../shared/tokens.css';
+@import '../../../../../shared/prose.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -1,8 +1,8 @@
 ---
 import PROJECTS from '@/data/projects'
-import Reveal from '@/components/Reveal.astro'
-import SectionHeading from '@/components/SectionHeading.astro'
-import ProjectLinks from '@/components/ProjectLinks.astro'
+import Reveal from '@/themes/terminal/components/Reveal.astro'
+import SectionHeading from '@/themes/terminal/components/SectionHeading.astro'
+import ProjectLinks from '@/themes/terminal/components/ProjectLinks.astro'
 import { createSitePublishing } from '@/lib/site-publishing'
 
 const featured = PROJECTS.filter((project) => project.featured)

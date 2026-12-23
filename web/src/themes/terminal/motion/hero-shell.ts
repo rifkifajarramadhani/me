@@ -5,7 +5,7 @@ import {
   type ShellEffect,
   type ShellLine,
   type ShellTheme,
-} from '@/lib/terminal-shell'
+} from '@/themes/terminal/lib/terminal-shell'
 import { mapRect, play, type WindowActionHandler } from './hero-window'
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'

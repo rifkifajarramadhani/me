@@ -1,0 +1,61 @@
+---
+import Nav from '@/themes/terminal/components/Nav.astro'
+import Hero from '@/themes/terminal/components/sections/Hero.astro'
+import About from '@/themes/terminal/components/sections/About.astro'
+import Skills from '@/themes/terminal/components/sections/Skills.astro'
+import Experience from '@/themes/terminal/components/sections/Experience.astro'
+import Projects from '@/themes/terminal/components/sections/Projects.astro'
+import GithubActivity from '@/themes/terminal/components/sections/GithubActivity.astro'
+import Contact from '@/themes/terminal/components/sections/Contact.astro'
+import TerminalBackdrop from '@/themes/terminal/components/TerminalBackdrop.astro'
+import DataStreams from '@/themes/terminal/components/DataStreams.astro'
+import SiteFooter from '@/themes/terminal/components/SiteFooter.astro'
+---
+
+<Nav />
+<TerminalBackdrop />
+<DataStreams />
+<main class="relative z-[1]">
+  <Hero />
+  <About />
+  <Skills />
+  <Experience />
+  <Projects />
+  <GithubActivity />
+  <Contact />
+</main>
+<SiteFooter stickyDesktop />
+
+<script>
+  import { mountDataStreams } from '@/themes/terminal/motion/data-streams'
+  import { trackWindowAchievement } from '@/themes/terminal/motion/hero-achievement'
+  import { minimizeTerminal } from '@/themes/terminal/motion/hero-dock'
+  import { restartTerminal } from '@/themes/terminal/motion/hero-restart'
+  import { maximizeTerminal } from '@/themes/terminal/motion/hero-shell'
+  import { mountHeroWindow } from '@/themes/terminal/motion/hero-window'
+  import { mountTaglineRotator } from '@/themes/terminal/motion/tagline-rotator'
+  import { mountTerminalBackdrop } from '@/themes/terminal/motion/terminal-backdrop'
+
+  const terminal = document.querySelector<HTMLElement>('[data-term-backdrop]')
+  const hero = document.querySelector<HTMLElement>('#hero')
+  if (terminal) mountTerminalBackdrop(terminal, hero)
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-data-streams]')
+  if (canvas) mountDataStreams(canvas)
+
+  const rotator = document.querySelector<HTMLElement>('#tagline-rotator')
+  if (rotator) mountTaglineRotator(rotator)
+
+  const heroWindow = document.querySelector<HTMLElement>('[data-hero-window]')
+  if (heroWindow) {
+    mountHeroWindow(
+      heroWindow,
+      {
+        close: restartTerminal,
+        minimize: minimizeTerminal,
+        maximize: maximizeTerminal,
+      },
+      trackWindowAchievement(),
+    )
+  }
+</script>

@@ -268,4 +268,4 @@ In [`web/src/data/skills.ts`](web/src/data/skills.ts), each object is a skill fi
 
 ## Styling
 
-The portfolio and admin UI use the color variables in [`shared/tokens.css`](shared/tokens.css). Portfolio styles live in [`web/src/styles/globals.css`](web/src/styles/globals.css) and admin styles live in [`web/src/admin/admin.css`](web/src/admin/admin.css). Post typography lives in [`shared/prose.css`](shared/prose.css), shared by the editor and public articles.
+The portfolio and admin UI use the color variables in [`shared/tokens.css`](shared/tokens.css). Portfolio styles live in [`web/src/themes/terminal/styles/globals.css`](web/src/themes/terminal/styles/globals.css) and admin styles live in [`web/src/admin/admin.css`](web/src/admin/admin.css). Post typography lives in [`shared/prose.css`](shared/prose.css), shared by the editor and public articles.
