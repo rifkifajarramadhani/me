@@ -1,0 +1,40 @@
+---
+import Layout from './layouts/Layout.astro'
+import Header from './components/Header.astro'
+import Footer from './components/Footer.astro'
+import { createSitePublishing } from '@/lib/site-publishing'
+---
+
+<Layout
+  title="Page Not Found | Rifki"
+  description="The page you are looking for does not exist."
+  noindex
+>
+  <Header />
+  <main id="main" class="wrap missing">
+    <h1>This page doesn’t exist</h1>
+    <p>The address may be mistyped, or the page may have moved.</p>
+    <a class="action" href={createSitePublishing().publicPath()}>Go to the home page</a>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .missing {
+    display: grid;
+    min-height: calc(100svh - var(--header) - 6rem);
+    align-content: center;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  h1 {
+    max-width: 14ch;
+    font-size: var(--text-3xl);
+  }
+
+  p {
+    color: var(--ink-muted);
+    font-size: var(--text-lg);
+  }
+</style>

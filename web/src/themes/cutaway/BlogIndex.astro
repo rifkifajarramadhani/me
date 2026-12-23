@@ -1,0 +1,141 @@
+---
+import BlogFrame from './BlogFrame.astro'
+import { name } from '@/lib/site'
+import { createSitePublishing } from '@/lib/site-publishing'
+import {
+  BlogUnavailable,
+  formatLongDate,
+  formatReadingTime,
+  listPosts,
+  type BlogPostSummary,
+} from '@/lib/blog'
+
+const publishing = createSitePublishing()
+let posts: BlogPostSummary[] | undefined
+try {
+  posts = await listPosts()
+  Astro.response.headers.set('Cache-Control', 'public, max-age=60')
+} catch (error) {
+  if (!(error instanceof BlogUnavailable)) throw error
+  Astro.response.status = 503
+  Astro.response.headers.set('Cache-Control', 'no-store')
+  Astro.response.headers.set('Retry-After', '60')
+}
+---
+
+<BlogFrame
+  title={`Blog | ${name}`}
+  description="Writing by Rifki Fajar Ramadhani on building, shipping, and running web software."
+  noindex={!posts}
+>
+  <h1>Blog</h1>
+  <p class="intro">Notes on building, shipping, and running web software.</p>
+
+  {
+    !posts ? (
+      <p role="alert" class="notice">
+        The blog is unavailable right now. Try again in a minute.
+      </p>
+    ) : posts.length === 0 ? (
+      <p class="notice">No posts yet. Check back soon.</p>
+    ) : (
+      <ol aria-label="Posts, newest first">
+        {posts.map((post) => (
+          <li>
+            <p class="meta">
+              <time datetime={post.publishedAt}>
+                {formatLongDate(post.publishedAt)}
+              </time>
+              <br />
+              {formatReadingTime(post.readingMinutes)}
+            </p>
+            <div>
+              <h2>
+                <a href={publishing.publicPath(`blog/${post.slug}/`)}>
+                  {post.title}
+                </a>
+              </h2>
+              {post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</BlogFrame>
+
+<style>
+  h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .intro {
+    margin-block: 0.75rem 3.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-lg);
+  }
+
+  .notice {
+    padding: 1.5rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 2px;
+    background: var(--plate);
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.75rem 2.5rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  /* The whole row opens the post. */
+  h2 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  h2 a:focus-visible {
+    outline: none;
+  }
+
+  h2 a:focus-visible::after {
+    outline: 2px solid var(--brass);
+  }
+
+  li:hover h2 a {
+    color: var(--brass-strong);
+  }
+
+  .meta,
+  .excerpt {
+    color: var(--ink-muted);
+  }
+
+  .meta {
+    font-size: var(--text-sm);
+  }
+
+  .excerpt {
+    max-width: 62ch;
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 11rem 1fr;
+    }
+  }
+</style>

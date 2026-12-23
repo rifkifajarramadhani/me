@@ -1,0 +1,119 @@
+---
+import './styles/prose.css'
+import BlogFrame from './BlogFrame.astro'
+import { name, socialLinks } from '@/lib/site'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { serializeJsonLd } from '@/lib/json-ld'
+import {
+  BlogUnavailable,
+  formatLongDate,
+  formatReadingTime,
+  getPost,
+  type BlogPost,
+} from '@/lib/blog'
+
+const publishing = createSitePublishing()
+let post: BlogPost | undefined
+let unavailable = false
+try {
+  post = await getPost(Astro.params.slug ?? '')
+} catch (error) {
+  if (!(error instanceof BlogUnavailable)) throw error
+  unavailable = true
+}
+
+if (post) {
+  Astro.response.headers.set('Cache-Control', 'public, max-age=60')
+} else {
+  Astro.response.status = unavailable ? 503 : 404
+  Astro.response.headers.set('Cache-Control', 'no-store')
+  if (unavailable) Astro.response.headers.set('Retry-After', '60')
+}
+
+const jsonLd = post && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt,
+  datePublished: post.publishedAt,
+  dateModified: post.updatedAt,
+  url: publishing.absoluteUrl(`blog/${post.slug}/`),
+  author: { '@type': 'Person', name, url: socialLinks.github },
+}
+---
+
+<BlogFrame
+  title={post ? `${post.title} | ${name}` : `Post not found | ${name}`}
+  description={post?.excerpt}
+  noindex={!post}
+>
+  {
+    jsonLd && (
+      <script
+        slot="head"
+        type="application/ld+json"
+        set:html={serializeJsonLd(jsonLd)}
+      />
+    )
+  }
+  {
+    post ? (
+      <article>
+        <header>
+          <h1>{post.title}</h1>
+          <p class="meta">
+            <time datetime={post.publishedAt}>
+              {formatLongDate(post.publishedAt)}
+            </time>
+            <br />
+            {formatReadingTime(post.readingMinutes)}
+          </p>
+        </header>
+        <div class="prose" set:html={post.html} />
+      </article>
+    ) : (
+      <>
+        <h1>{unavailable ? 'The blog is unavailable' : 'Post not found'}</h1>
+        <p class="meta" role={unavailable ? 'alert' : undefined}>
+          {unavailable
+            ? 'The blog is unavailable right now. Try again in a minute.'
+            : 'No published post lives at this address. It may have been unpublished or moved.'}
+        </p>
+      </>
+    )
+  }
+  <a class="text-link back" href={publishing.publicPath('blog/')}>See all posts</a>
+</BlogFrame>
+
+<style>
+  article {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    margin-top: 1.25rem;
+    color: var(--ink-muted);
+  }
+
+  .back {
+    display: flex;
+    width: fit-content;
+    margin-top: 3rem;
+  }
+
+  article + .back {
+    margin-inline: max(0px, (100% - 46rem) / 2) auto;
+  }
+</style>
