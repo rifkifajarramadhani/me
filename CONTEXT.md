@@ -12,6 +12,14 @@ The `apex` publishing profile targets `https://rifkiramadhani.my.id/` with `/` a
 
 The `github-pages` publishing profile targets `https://rifkifajarramadhani.github.io/me/` with `/me` as its base path. It is retained for build compatibility and verification only; it does not have a deployment workflow in this repository.
 
+## Site theme
+
+A site theme is a complete public design: its own pages, components, styles, and motion in `web/src/themes/<id>/`. Every build contains all of them. It is separate from the light and dark color mode, which each visitor chooses inside a theme.
+
+## Live theme
+
+The live theme is the one site theme visitors see, chosen by the owner in the admin and stored by the CMS. The default theme is live until the owner chooses, and whenever the chosen theme is missing from the running build.
+
 ## Post
 
 A post is one blog article written in the admin editor. Its content is stored as Tiptap JSON, validated against the StarterKit schema, and rendered to HTML by the CMS on every save. The public blog prints only that server-rendered HTML.

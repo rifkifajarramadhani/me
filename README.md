@@ -98,6 +98,37 @@ Public `/blog/` pages render on demand in the apex profile, so publishing needs
 no rebuild. With `bun dev`, Astro renders them itself and reads posts from
 `CMS_API_TARGET`. The GitHub Pages profile has no blog.
 
+## Site themes
+
+The site can hold several complete designs and switch between them without a
+code change or deploy. Open `/admin/appearance/`, preview a theme, and select
+**Make live**. The home page follows within about six seconds; blog pages a
+visitor already loaded can take a minute.
+
+Every build contains every theme, and the CMS stores which one is live. nginx
+picks the static home and 404 pages, and the blog server picks `/blog`. If the
+CMS is down, both keep the theme they last saw. Without one they use
+`DEFAULT_SITE_THEME`.
+
+### Add a theme
+
+1. Create `web/src/themes/<id>/` with `Home.astro`, `NotFound.astro`,
+   `BlogIndex.astro`, and `BlogPost.astro`. Use
+   [`terminal`](web/src/themes/terminal) as the reference for metadata,
+   structured data, and blog status codes.
+2. Give it its own components and stylesheet, and import nothing from another
+   theme. With Tailwind, limit scanning to the theme's folder with
+   `@import 'tailwindcss' source('../')`. `shared/tokens.css` belongs to
+   `terminal` and the admin, so define new colors inside the theme.
+3. Use `publishedPathname(Astro.url.pathname)` for canonical links and
+   navigation state, because pages render under `/themes/<id>/`.
+4. Add it to [`web/src/themes/index.ts`](web/src/themes/index.ts) and deploy
+   once. The live theme does not change until you switch it.
+
+Previews at `/themes/<id>/` are marked `noindex` but are public. Links inside a
+preview lead to the live theme. The GitHub Pages profile has no CMS and always
+uses the default theme.
+
 ## Environment variables
 
 Copy `.env.example` and adjust values for your target environment:
@@ -184,8 +215,9 @@ fresh VPS. It pulls the SHA-tagged images and runs the API's configuration
 check before stopping any running services. It then stops the legacy `cms`
 service in the `me-cms` project, if active, and waits for the new health checks.
 
-Traefik sends `/blog` to the blog server and everything else to nginx. The blog
-server reaches the API over the project's private `cms` network. Blog posts
+Traefik sends `/blog` to the blog server and everything else to nginx. Both
+reach the API over the project's private `cms` network, and a deploy starts them
+once the API is healthy. Blog posts
 live in the `cms-data` volume; back it up, because it holds the only copy.
 If startup fails during migration, the script stops the new API and restarts the
 legacy CMS if it was running.
@@ -268,4 +300,4 @@ In [`web/src/data/skills.ts`](web/src/data/skills.ts), each object is a skill fi
 
 ## Styling
 
-The portfolio and admin UI use the color variables in [`shared/tokens.css`](shared/tokens.css). Portfolio styles live in [`web/src/themes/terminal/styles/globals.css`](web/src/themes/terminal/styles/globals.css) and admin styles live in [`web/src/admin/admin.css`](web/src/admin/admin.css). Post typography lives in [`shared/prose.css`](shared/prose.css), shared by the editor and public articles.
+The `terminal` theme and admin UI use the color variables in [`shared/tokens.css`](shared/tokens.css). Theme styles live in [`web/src/themes/terminal/styles/globals.css`](web/src/themes/terminal/styles/globals.css) and admin styles live in [`web/src/admin/admin.css`](web/src/admin/admin.css). Post typography lives in [`shared/prose.css`](shared/prose.css), shared by the editor and public articles.

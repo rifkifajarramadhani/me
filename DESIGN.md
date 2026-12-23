@@ -118,6 +118,8 @@ components:
 
 ## Overview
 
+This document describes the `terminal` site theme in `web/src/themes/terminal/` and the admin UI.
+
 **Creative North Star: "The Operational Console"**
 
 The Operational Console treats the portfolio as a calm, production-minded workspace: direct commands establish structure, system states carry meaning, and shipped work remains the evidence. Its terminal language is precise and restrained rather than nostalgic or theatrical, giving technical hiring teams an interface they can scan quickly and trust.

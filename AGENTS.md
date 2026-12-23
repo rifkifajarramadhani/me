@@ -4,13 +4,17 @@
 
 Personal portfolio for [rifkiramadhani.my.id](https://rifkiramadhani.my.id),
 built with Astro 7, Tailwind CSS, TypeScript, and Bun. The Astro app is in
-`web/` and includes the admin UI and the on-demand blog (`web/src/themes/terminal/`).
+`web/` and includes the admin UI and the on-demand blog.
 The NestJS CMS API is in `api/` and stores blog posts in SQLite.
 The portfolio and admin UI use `shared/tokens.css`; post typography uses
 `shared/prose.css`.
-The public design lives in `web/src/themes/terminal/`; shared content and helpers
-live in `web/src/data/` and `web/src/lib/`. Static
-assets live in `web/public/`.
+Each public design is a site theme in `web/src/themes/<id>/`; shared content and
+helpers live in `web/src/data/` and `web/src/lib/`. Static assets live in
+`web/public/`.
+
+A theme is a fallback for the others, so build a redesign as a new theme and do
+not restyle an existing one. Themes never import from each other. See
+[Site themes](README.md#site-themes).
 
 Before substantial work, read:
 
