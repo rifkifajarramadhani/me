@@ -78,6 +78,11 @@ services:
     networks:
       # Public edge network: the shared Traefik proxy routes external traffic here.
       - edge
+      # nginx asks the CMS for the live theme and proxies blog previews here.
+      - cms
+    # A deploy starts this after the CMS, so it opens with the live theme.
+    depends_on:
+      api: { condition: service_healthy }
     labels:
       - traefik.enable=true
       - traefik.docker.network=edge
@@ -175,6 +180,9 @@ services:
     networks:
       - edge
       - cms
+    # A deploy starts this after the CMS, so it opens with the live theme.
+    depends_on:
+      api: { condition: service_healthy }
     labels:
       - traefik.enable=true
       - traefik.docker.network=edge
