@@ -1,0 +1,302 @@
+---
+import Icon from '../Icon.astro'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { socialLinks } from '@/lib/site'
+
+const hasActivityApi = createSitePublishing().profile === 'apex'
+---
+
+<section
+  class="section wrap"
+  aria-labelledby="github-title"
+  data-github-activity={hasActivityApi ? '/api/github/contributions' : undefined}
+>
+  <div class="head">
+    <h2 id="github-title">GitHub contributions, last year</h2>
+    <a
+      class="text-link"
+      href={socialLinks.github}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      View the profile
+      <span class="visually-hidden"> on GitHub (opens in a new tab)</span>
+      <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
+
+  {
+    hasActivityApi && (
+      <div class="contribution-body">
+        <p data-contribution-status role="status">
+          View contributions on GitHub.
+        </p>
+        <div hidden data-contribution-content>
+          <dl class="totals">
+            <div>
+              <dt>Contributions</dt>
+              <dd><span data-total-contributions></span></dd>
+            </div>
+            <div>
+              <dt>Current streak</dt>
+              <dd><span data-current-streak></span> <span data-current-unit>days</span></dd>
+            </div>
+            <div>
+              <dt>Longest streak</dt>
+              <dd><span data-longest-streak></span> <span data-longest-unit>days</span></dd>
+            </div>
+          </dl>
+
+          <div class="contribution-scroll" data-contribution-scroll>
+            <div
+              class="contribution-calendar"
+              data-contribution-calendar
+              role="grid"
+              aria-label="Daily GitHub contributions"
+              aria-describedby="contribution-calendar-help"
+            />
+          </div>
+          <p id="contribution-calendar-help" class="visually-hidden">
+            Use arrow keys to move between days and weeks.
+          </p>
+
+          <div class="foot">
+            <p data-contribution-detail aria-hidden="true" />
+            <div class="scale">
+              <span>Less</span>
+              {[0, 1, 2, 3, 4].map((level) => (
+                <span
+                  class="contribution-swatch"
+                  data-level={level}
+                  aria-hidden="true"
+                />
+              ))}
+              <span>More</span>
+            </div>
+          </div>
+          <p class="fresh">
+            <span data-contribution-freshness>Updated</span>{' '}
+            <time data-contribution-updated /> UTC
+          </p>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .totals div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt,
+  .foot,
+  .fresh,
+  [data-contribution-status] {
+    color: var(--ink-muted);
+  }
+
+  dt,
+  .foot,
+  .fresh {
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .foot,
+  .scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .foot {
+    min-height: 2rem;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .scale {
+    gap: 0.375rem;
+  }
+
+  [data-github-activity] {
+    --contribution-0: var(--plate-lit);
+    --contribution-1: color-mix(in srgb, var(--line) 45%, var(--plate));
+    --contribution-2: color-mix(in srgb, var(--line) 75%, var(--plate));
+    --contribution-3: color-mix(in srgb, var(--line) 60%, var(--ink));
+    --contribution-4: var(--ink);
+  }
+
+  .contribution-body {
+    min-block-size: 21rem;
+  }
+
+  [data-contribution-status]:not([hidden]) {
+    display: grid;
+    min-block-size: 18rem;
+    align-content: center;
+  }
+
+  .contribution-scroll {
+    --day-size: 0.6875rem;
+    --day-gap: 0.1875rem;
+    --weekday: 2.25rem;
+    overflow-x: auto;
+    scroll-padding-inline-start: calc(var(--weekday) + var(--day-gap));
+  }
+
+  .contribution-calendar {
+    display: grid;
+    min-inline-size: calc(
+      var(--weekday) + var(--weeks) * (var(--day-size) + var(--day-gap))
+    );
+    gap: var(--day-gap);
+    padding-block: 0.125rem;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .contribution-calendar :global(.contribution-row) {
+    display: grid;
+    grid-template-columns: var(--weekday) repeat(var(--weeks), minmax(0, 1fr));
+    align-items: center;
+    column-gap: var(--day-gap);
+    min-block-size: var(--day-size);
+  }
+
+  .contribution-calendar :global(.contribution-month) {
+    min-block-size: 1rem;
+    grid-row: 1;
+  }
+
+  .contribution-calendar :global(.contribution-weekday) {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    grid-column: 1;
+    align-content: center;
+    block-size: 100%;
+    background: var(--ground);
+  }
+
+  .contribution-calendar :global(.contribution-months)::before {
+    position: sticky;
+    z-index: 1;
+    grid-area: 1 / 1;
+    inset-inline-start: 0;
+    block-size: 100%;
+    background: var(--ground);
+    content: '';
+  }
+
+  .contribution-calendar :global(.contribution-day) {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--day-size);
+    outline-offset: -1px;
+  }
+
+  .contribution-calendar :global(.contribution-day:hover),
+  .contribution-calendar :global(.contribution-day:focus-visible),
+  .contribution-calendar :global(.contribution-day[aria-pressed='true']) {
+    outline: 2px solid var(--brass);
+  }
+
+  .contribution-calendar :global(.contribution-day)::before,
+  .contribution-swatch {
+    display: block;
+    background: var(--contribution-level, var(--contribution-0));
+  }
+
+  .contribution-calendar :global(.contribution-day)::before {
+    content: '';
+    block-size: 100%;
+  }
+
+  .contribution-swatch {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+  }
+
+  [data-github-activity] :global([data-level='1']) {
+    --contribution-level: var(--contribution-1);
+  }
+  [data-github-activity] :global([data-level='2']) {
+    --contribution-level: var(--contribution-2);
+  }
+  [data-github-activity] :global([data-level='3']) {
+    --contribution-level: var(--contribution-3);
+  }
+  [data-github-activity] :global([data-level='4']) {
+    --contribution-level: var(--contribution-4);
+  }
+
+  @media (max-width: 40rem), (pointer: coarse) {
+    .contribution-scroll {
+      --day-size: 1.5rem;
+    }
+    .contribution-calendar :global(.contribution-day)::before {
+      box-sizing: border-box;
+      border: 0.125rem solid var(--ground);
+    }
+    .contribution-body {
+      min-block-size: 27rem;
+    }
+    [data-contribution-status]:not([hidden]) {
+      min-block-size: 24rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-github-activity] {
+      --contribution-0: Canvas;
+      --contribution-1: GrayText;
+      --contribution-2: GrayText;
+      --contribution-3: CanvasText;
+      --contribution-4: CanvasText;
+    }
+    .contribution-calendar :global(.contribution-day)::before,
+    .contribution-swatch {
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+    }
+    .contribution-calendar :global(.contribution-day:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+</style>
+
+<script>
+  import { mountGithubActivity } from '@/lib/github-activity'
+
+  const panel = document.querySelector<HTMLElement>('[data-github-activity]')
+  if (panel) mountGithubActivity(panel)
+</script>

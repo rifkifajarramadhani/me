@@ -1,0 +1,128 @@
+---
+import PAST_ROLES from '@/data/experience'
+
+const month = (value: string) => {
+  const date = value === 'Present' ? new Date() : new Date(`1 ${value} UTC`)
+  return date.getUTCFullYear() * 12 + date.getUTCMonth()
+}
+
+// One scale for every role, from January of the first year to the end of this one.
+const firstYear = Math.floor(
+  Math.min(...PAST_ROLES.map(({ startDate }) => month(startDate))) / 12,
+)
+const lastYear = Math.floor(month('Present') / 12)
+const years = Array.from(
+  { length: lastYear - firstYear + 1 },
+  (_, index) => firstYear + index,
+)
+const position = (value: number) =>
+  ((value - firstYear * 12) / (years.length * 12)) * 100
+
+const roles = PAST_ROLES.map((role) => {
+  const start = position(month(role.startDate))
+  // An end date covers its whole month.
+  const end = position(month(role.endDate) + 1)
+  return { ...role, start, length: end - start }
+})
+---
+
+<section id="experience" class="section wrap" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="section-title">Experience</h2>
+
+  <div
+    class="years"
+    style={`grid-template-columns: repeat(${years.length}, 1fr)`}
+    aria-hidden="true"
+  >
+    {years.map((year) => <span>{year}</span>)}
+  </div>
+
+  <ol>
+    {
+      roles.map((role) => (
+        <li>
+          <span class="track" aria-hidden="true">
+            <span style={`left: ${role.start}%; width: ${role.length}%`} />
+          </span>
+          <div>
+            <h3>{role.company}</h3>
+            <p class="role">{role.role}</p>
+            <p class="when">
+              {role.startDate} to {role.endDate === 'Present' ? 'now' : role.endDate}
+              <br />
+              {role.country}
+            </p>
+          </div>
+          <p class="what">{role.description}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .years {
+    display: grid;
+    margin-bottom: 0.625rem;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 1rem 2.5rem;
+    padding-block: 2rem 2.75rem;
+  }
+
+  /* The rule above each role is the time scale; brass marks the role on it. */
+  .track {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--line-soft);
+  }
+
+  .track span {
+    position: absolute;
+    top: -2px;
+    height: 5px;
+    min-width: 5px;
+    background: var(--brass-fill);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+  }
+
+  .role {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  .when {
+    color: var(--ink-muted);
+  }
+
+  .what {
+    max-width: 65ch;
+  }
+
+  @media (max-width: 35.99rem) {
+    .years span:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @media (min-width: 58rem) {
+    li {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .what {
+      padding-top: 0.25rem;
+    }
+  }
+</style>

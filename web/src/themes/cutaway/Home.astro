@@ -4,6 +4,11 @@ import Header from './components/Header.astro'
 import Footer from './components/Footer.astro'
 import Hero from './components/sections/Hero.astro'
 import Work from './components/sections/Work.astro'
+import Experience from './components/sections/Experience.astro'
+import Skills from './components/sections/Skills.astro'
+import About from './components/sections/About.astro'
+import GithubActivity from './components/sections/GithubActivity.astro'
+import Contact from './components/sections/Contact.astro'
 import { createSitePublishing } from '@/lib/site-publishing'
 import { serializeJsonLd } from '@/lib/json-ld'
 import { alternateSiteNames, jobTitle, name, socialLinks } from '@/lib/site'
@@ -44,6 +49,11 @@ const jsonLd = {
   <main id="main">
     <Hero />
     <Work />
+    <Experience />
+    <Skills />
+    <About />
+    <GithubActivity />
+    <Contact />
   </main>
   <Footer />
 </Layout>

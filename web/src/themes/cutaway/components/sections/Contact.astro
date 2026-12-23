@@ -1,0 +1,67 @@
+---
+import Icon from '../Icon.astro'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { socialLinks } from '@/lib/site'
+
+const { assets } = createSitePublishing()
+const links = [
+  { href: socialLinks.linkedin, label: 'LinkedIn' },
+  { href: socialLinks.github, label: 'GitHub' },
+  { href: assets.resume, label: 'Resume' },
+]
+---
+
+<section id="contact" class="section wrap" aria-labelledby="contact-title">
+  <div class="plate">
+    <h2 id="contact-title">Open to new opportunities</h2>
+    <p>
+      I'm currently open to new opportunities and collaborations. Whether you
+      have a question, a project in mind, or just want to say hi, my inbox is
+      always open — I'll do my best to get back to you!
+    </p>
+    <div class="links">
+      <a class="action" href={socialLinks.email}>Email Rifki</a>
+      {
+        links.map(({ href, label }) => (
+          <a class="text-link" href={href} target="_blank" rel="noopener noreferrer">
+            {label}
+            <span class="visually-hidden"> (opens in a new tab)</span>
+            <Icon name="arrow-up-right" size={18} />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .plate {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 6vw, 6rem) clamp(1.25rem, 6vw, 6rem);
+    border: 1px solid var(--line);
+    border-bottom: 14px solid var(--edge-lit);
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--plate-lit), var(--plate-shade));
+  }
+
+  h2 {
+    max-width: 12em;
+    font-size: clamp(2.25rem, 1.2rem + 4.6vw, 5.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  p {
+    max-width: 58ch;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

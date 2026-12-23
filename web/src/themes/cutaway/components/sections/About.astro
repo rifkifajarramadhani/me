@@ -1,0 +1,89 @@
+---
+const facts = [
+  { label: 'Based in', value: 'Indonesia' },
+  { label: 'Building since', value: '2018' },
+  { label: 'Scope', value: 'Full-stack' },
+  { label: 'Delivery', value: 'End to end' },
+]
+---
+
+<section id="about" class="section wrap" aria-labelledby="about-title">
+  <h2 id="about-title" class="section-title">About</h2>
+  <div class="columns">
+    <div class="text">
+      <p class="lead">
+        Full-stack engineer based in Indonesia, building web applications and
+        backend systems since 2018. I work across architecture, data modeling,
+        APIs, front-end delivery, performance, and production operations.
+      </p>
+      <p>
+        My work spans e-commerce, retail and POS, fintech, cultural, automotive,
+        and developer-tool products. I focus on maintainable systems, responsive
+        interfaces, and close collaboration with product and engineering teams.
+      </p>
+    </div>
+    <dl>
+      {
+        facts.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .text {
+    display: grid;
+    max-width: 46rem;
+    gap: 1.5rem;
+  }
+
+  .lead {
+    font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+
+  .text p:last-child {
+    max-width: 65ch;
+    color: var(--ink-muted);
+  }
+
+  dl {
+    align-self: start;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  dt {
+    color: var(--ink-muted);
+  }
+
+  dd {
+    font-weight: 600;
+  }
+
+  @media (min-width: 58rem) {
+    .columns {
+      grid-template-columns: 8fr 4fr;
+      gap: clamp(3rem, 7vw, 8rem);
+    }
+  }
+</style>

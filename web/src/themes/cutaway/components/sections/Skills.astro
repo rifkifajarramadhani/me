@@ -1,0 +1,70 @@
+---
+import SKILLS from '@/data/skills'
+
+const headings: Record<string, string> = {
+  'Front-End': 'Front end',
+  'Back-End': 'Back end',
+}
+---
+
+<section id="skills" class="section wrap" aria-labelledby="skills-title">
+  <h2 id="skills-title" class="section-title">Skills</h2>
+
+  {
+    SKILLS.map(({ field, skills }) => (
+      <div class="group">
+        <h3>{headings[field] ?? field}</h3>
+        <ul>
+          {skills.map(({ skill, icon }) => (
+            <li>
+              <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon.path} fill="currentColor" />
+              </svg>
+              {skill}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .group {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  svg {
+    flex: none;
+    color: var(--line);
+  }
+
+  @media (min-width: 58rem) {
+    .group {
+      grid-template-columns: 3fr 9fr;
+    }
+  }
+</style>
