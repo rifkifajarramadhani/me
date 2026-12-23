@@ -18,6 +18,12 @@ export const SITE_THEMES: readonly SiteTheme[] = [
     description:
       'Monospaced operational console with a live shell, log backdrop, and green signals.',
   },
+  {
+    id: 'cutaway',
+    name: 'Cutaway',
+    description:
+      'Dark and cinematic. Products open into their layers, from interface to data.',
+  },
 ]
 
 /** Served until the owner chooses a theme, or when the chosen one is not in this build. */
