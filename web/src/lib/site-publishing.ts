@@ -210,6 +210,7 @@ export function createSitePublishing(
       const pathname = new URL(page).pathname.replace(/\/$/, '')
       return (
         !pathname.endsWith('/404') &&
+        !pathname.startsWith(publicPath('themes/')) &&
         pathname !== publicPath('admin') &&
         !pathname.startsWith(publicPath('admin/'))
       )

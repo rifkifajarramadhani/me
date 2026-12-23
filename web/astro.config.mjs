@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import sitemap from '@astrojs/sitemap'
 import node from '@astrojs/node'
 import { createSitePublishing } from './src/lib/site-publishing'
+import { themePath } from './src/lib/site-theme'
+import { DEFAULT_SITE_THEME, SITE_THEMES } from './src/themes'
 
 const publishing = createSitePublishing()
 
@@ -37,26 +39,55 @@ const cms = {
   },
 }
 
+const themePage = (id, page) => `./src/themes/${id}/${page}.astro`
+
 const siteThemes = {
   name: 'site-themes',
   hooks: {
-    'astro:config:setup': ({ injectRoute }) => {
-      const theme = './src/themes/terminal'
-      injectRoute({ pattern: '/', entrypoint: `${theme}/Home.astro` })
-      injectRoute({ pattern: '/404', entrypoint: `${theme}/NotFound.astro` })
+    'astro:config:setup': ({ command, injectRoute }) => {
+      const live = './src/themes/live.ts'
+      const dev = command === 'dev'
+
+      // Static hosts serve one file per address, so these hold the default
+      // theme. In production nginx swaps in the live theme's copy.
+      injectRoute({
+        pattern: '/404',
+        entrypoint: themePage(DEFAULT_SITE_THEME, 'NotFound'),
+      })
+      injectRoute(
+        dev && publishing.hasBlog
+          ? { pattern: '/', entrypoint: live, prerender: false }
+          : { pattern: '/', entrypoint: themePage(DEFAULT_SITE_THEME, 'Home') },
+      )
+      // Switching themes needs the CMS, which only the apex site has.
       if (!publishing.hasBlog) return
 
+      for (const { id } of SITE_THEMES) {
+        // Astro cannot rewrite an on-demand address to a prerendered page, so
+        // the dev server renders the home page on demand too.
+        injectRoute({
+          pattern: themePath(id),
+          entrypoint: themePage(id, 'Home'),
+          prerender: !dev,
+        })
+        injectRoute({
+          pattern: themePath(id, '/404'),
+          entrypoint: themePage(id, 'NotFound'),
+        })
+        injectRoute({
+          pattern: themePath(id, '/blog'),
+          entrypoint: themePage(id, 'BlogIndex'),
+          prerender: false,
+        })
+        injectRoute({
+          pattern: themePath(id, '/blog/[slug]'),
+          entrypoint: themePage(id, 'BlogPost'),
+          prerender: false,
+        })
+      }
       // Published posts render on demand so publishing needs no rebuild.
-      injectRoute({
-        pattern: '/blog',
-        entrypoint: `${theme}/BlogIndex.astro`,
-        prerender: false,
-      })
-      injectRoute({
-        pattern: '/blog/[slug]',
-        entrypoint: `${theme}/BlogPost.astro`,
-        prerender: false,
-      })
+      injectRoute({ pattern: '/blog', entrypoint: live, prerender: false })
+      injectRoute({ pattern: '/blog/[slug]', entrypoint: live, prerender: false })
     },
   },
 }

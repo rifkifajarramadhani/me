@@ -1,12 +1,13 @@
 ---
 import { createSitePublishing } from '@/lib/site-publishing'
 import { name, shortName } from '@/lib/site'
+import { publishedPathname } from '@/lib/site-theme'
 import ThemeToggle from '@/themes/terminal/components/ThemeToggle.astro'
 
 const publishing = createSitePublishing()
 const { assets } = publishing
 const home = publishing.publicPath()
-const pathname = Astro.url.pathname.replace(/\/?$/, '/')
+const pathname = publishedPathname(Astro.url.pathname).replace(/\/?$/, '/')
 const onHome = pathname === home
 // Off the homepage, section anchors must point back to it.
 const section = (id: string) => (onHome ? `#${id}` : `${home}#${id}`)

@@ -187,6 +187,11 @@ describe('createSitePublishing', () => {
         'https://rifkifajarramadhani.github.io/me/',
       ),
     ).toBe(true)
+    expect(
+      createSitePublishing('apex').sitemap.filter?.(
+        'https://rifkiramadhani.my.id/themes/terminal/',
+      ),
+    ).toBe(false)
 
     const home = publishing.sitemap.serialize?.({
       url: 'https://rifkifajarramadhani.github.io/me',

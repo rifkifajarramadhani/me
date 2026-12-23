@@ -2,6 +2,7 @@
 import '../styles/globals.css'
 import { createSitePublishing } from '@/lib/site-publishing'
 import { name } from '@/lib/site'
+import { publishedPathname } from '@/lib/site-theme'
 
 interface Props {
   title?: string
@@ -12,7 +13,7 @@ interface Props {
 
 const publishing = createSitePublishing()
 const metadata = publishing.resolveDocument({
-  pathname: Astro.url.pathname,
+  pathname: publishedPathname(Astro.url.pathname),
   ...Astro.props,
 })
 const { assets } = publishing

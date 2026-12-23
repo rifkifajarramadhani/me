@@ -10,6 +10,7 @@ import {
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PublishingProfileName } from '../src/lib/site-publishing'
+import { DEFAULT_SITE_THEME, SITE_THEMES } from '../src/themes'
 
 interface ExpectedBuild {
   profile: PublishingProfileName
@@ -149,6 +150,35 @@ async function verifyAdmin(outDir: string, profile: PublishingProfileName) {
   }
 }
 
+/** nginx serves these files at `/` and for missing pages, by live theme. */
+async function verifyThemes(outDir: string, { homeUrl, profile }: ExpectedBuild) {
+  if (profile === 'github-pages') {
+    assert(
+      !(await readdir(outDir)).includes('themes'),
+      'GitHub Pages contains theme copies it cannot switch between',
+    )
+    return
+  }
+
+  for (const { id } of SITE_THEMES) {
+    for (const [file, url] of [
+      [`themes/${id}/index.html`, homeUrl],
+      [`themes/${id}/404/index.html`, `${homeUrl}404/`],
+    ]) {
+      assertIncludes(
+        await readRequired(join(outDir, file)),
+        `<link rel="canonical" href="${url}">`,
+        file,
+      )
+    }
+  }
+  assert(
+    (await readRequired(join(outDir, 'index.html'))) ===
+      (await readRequired(join(outDir, `themes/${DEFAULT_SITE_THEME}/index.html`))),
+    `${profile} homepage is not the default theme`,
+  )
+}
+
 async function verifyBuild(outDir: string, expected: ExpectedBuild) {
   const { base, homeUrl, profile } = expected
   const asset = (path: string) => `${base}${path}`
@@ -279,6 +309,7 @@ async function verifyBuild(outDir: string, expected: ExpectedBuild) {
   assertIncludes(sitemap, '<changefreq>monthly</changefreq>', `${profile} sitemap`)
   assert(!sitemap.includes('/404'), `${profile} sitemap contains the 404 page`)
   assert(!sitemap.includes('/admin'), `${profile} sitemap contains admin pages`)
+  assert(!sitemap.includes('/themes/'), `${profile} sitemap contains theme copies`)
 
   assert(
     robots === `User-agent: *\nAllow: ${base}\n\nSitemap: ${sitemapUrl}\n`,
@@ -292,6 +323,7 @@ async function verifyBuild(outDir: string, expected: ExpectedBuild) {
     `${profile} manifest icon escaped its publishing base`,
   )
 
+  await verifyThemes(outDir, expected)
   await verifyAdmin(outDir, profile)
   await verifyNoObsoleteDomain(outDir)
 }
