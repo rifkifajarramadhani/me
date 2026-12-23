@@ -1,0 +1,47 @@
+---
+import Layout from './layouts/Layout.astro'
+import Header from './components/Header.astro'
+import Footer from './components/Footer.astro'
+import Hero from './components/sections/Hero.astro'
+import { createSitePublishing } from '@/lib/site-publishing'
+import { serializeJsonLd } from '@/lib/json-ld'
+import { alternateSiteNames, jobTitle, name, socialLinks } from '@/lib/site'
+
+const homePageUrl = createSitePublishing().absoluteUrl()
+const personId = `${homePageUrl}#person`
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name,
+      jobTitle,
+      url: homePageUrl,
+      sameAs: [socialLinks.github, socialLinks.linkedin],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${homePageUrl}#website`,
+      name,
+      alternateName: alternateSiteNames,
+      url: homePageUrl,
+      about: { '@id': personId },
+    },
+  ],
+}
+---
+
+<Layout>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={serializeJsonLd(jsonLd)}
+  />
+  <div id="top"></div>
+  <Header />
+  <main id="main">
+    <Hero />
+  </main>
+  <Footer />
+</Layout>

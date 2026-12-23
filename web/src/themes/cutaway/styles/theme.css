@@ -20,6 +20,7 @@
   --ink-muted: #b4c3d1;
   --brass: #d9b36c;
   --brass-strong: #e7c78a;
+  --brass-fill: #d9b36c;
   --on-brass: #121c28;
   --screen-brightness: 1.5;
 
@@ -54,6 +55,7 @@
   --ink-muted: #405366;
   --brass: #74500f;
   --brass-strong: #593c08;
+  --brass-fill: #bd8f3d;
   --on-brass: #ffffff;
   --screen-brightness: 1;
 }

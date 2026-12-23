@@ -1,0 +1,159 @@
+---
+import type { PlateArt } from '../data/products'
+
+interface Props {
+  art: PlateArt
+}
+
+const { art } = Astro.props
+
+/*
+ * Line drawings in the plate's own 520 by 330 space, tilted with the plate.
+ * `path` marks the one brass route through each layer.
+ */
+const tree = [
+  [260, 45],
+  [130, 140],
+  [260, 140],
+  [390, 140],
+  [70, 250],
+  [180, 250],
+  [340, 250],
+  [450, 250],
+]
+const branches = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [1, 4],
+  [1, 5],
+  [3, 6],
+  [3, 7],
+]
+const rows = [36, 79, 122, 165, 208, 251, 294]
+---
+
+{
+  art === 'services' && (
+    <>
+      <path d="M170 66H260V116H350M170 165H260V216H350M170 264H260V216" />
+      {[
+        [40, 40],
+        [40, 139],
+        [40, 238],
+        [350, 90],
+        [350, 190],
+      ].map(([x, y]) => (
+        <rect class="solid" x={x} y={y} width="130" height="52" />
+      ))}
+      <path class="path" d="M170 264H260V216H350" />
+    </>
+  )
+}
+{
+  art === 'syntax-tree' && (
+    <>
+      {branches.map(([from, to]) => (
+        <path d={`M${tree[from].join(' ')}L${tree[to].join(' ')}`} />
+      ))}
+      <path class="path" d="M260 45L130 140L180 250" />
+      {tree.map(([x, y], index) => (
+        <circle
+          class={[0, 1, 5].includes(index) ? 'brass' : 'solid'}
+          cx={x}
+          cy={y}
+          r="19"
+        />
+      ))}
+    </>
+  )
+}
+{
+  art === 'table' && (
+    <>
+      <rect class="brass" x="36" y="165" width="448" height="43" />
+      {rows.map((y) => (
+        <path d={`M36 ${y}H484`} />
+      ))}
+      {[36, 150, 330, 484].map((x) => (
+        <path d={`M${x} 36V294`} />
+      ))}
+    </>
+  )
+}
+{
+  art === 'tuning' && (
+    <>
+      <rect x="36" y="36" width="448" height="258" />
+      <rect x="36" y="100" width="337" height="194" />
+      <rect x="36" y="164" width="226" height="130" />
+      <rect class="brass" x="36" y="228" width="115" height="66" />
+      <path class="path" d="M484 36L151 228" />
+    </>
+  )
+}
+{
+  art === 'codecs' && (
+    <>
+      {[0, 1, 2, 3].map((index) => (
+        <>
+          <rect class="solid" x={36 + index * 116} y="86" width="100" height="158" />
+          {[0, 1, 2, 3].slice(index).map((row) => (
+            <path d={`M${36 + index * 116} ${118 + row * 32}h100`} />
+          ))}
+        </>
+      ))}
+      <path class="path" d="M10 165H36M136 165H152M252 165H268M368 165H384M484 165H510" />
+    </>
+  )
+}
+{
+  art === 'device' && (
+    <>
+      <rect class="solid" x="90" y="46" width="340" height="238" />
+      <path d="M90 248H430" />
+      <path class="path" d="M170 206V116H350V206H200" />
+      <path class="path" d="M218 188L200 206L218 224" />
+    </>
+  )
+}
+{
+  art === 'core' && (
+    <>
+      <rect x="36" y="36" width="448" height="258" />
+      <rect x="100" y="73" width="320" height="184" />
+      <rect class="solid" x="164" y="110" width="192" height="110" />
+      <rect class="brass" x="216" y="140" width="88" height="50" />
+    </>
+  )
+}
+{
+  art === 'ports' && (
+    <>
+      <rect class="solid" x="150" y="90" width="220" height="150" />
+      {[115, 165, 215].map((y) => (
+        <>
+          <path d={`M40 ${y}H132M388 ${y}H480`} />
+          <circle class="solid" cx="150" cy={y} r="17" />
+          <circle class="solid" cx="370" cy={y} r="17" />
+        </>
+      ))}
+      <path class="path" d="M40 165H133M387 165H480" />
+      <circle class="brass" cx="150" cy="165" r="17" />
+      <circle class="brass" cx="370" cy="165" r="17" />
+    </>
+  )
+}
+{
+  art === 'sources' && (
+    <>
+      <path d="M130 200V290M390 200V290" />
+      <rect class="solid" x="50" y="60" width="160" height="140" />
+      <rect class="solid" x="310" y="60" width="160" height="140" />
+      <path d="M50 96H210M74 124H180M74 148H160M74 172H190" />
+      <circle cx="390" cy="130" r="38" />
+      <path class="path" d="M390 92A38 38 0 1 1 352 130" />
+      <path class="path" d="M130 290H390" />
+    </>
+  )
+}

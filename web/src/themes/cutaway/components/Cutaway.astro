@@ -1,0 +1,211 @@
+---
+import PlateArt from './PlateArt.astro'
+import type { Layer } from '../data/products'
+import { createSitePublishing } from '@/lib/site-publishing'
+
+interface Props {
+  id: string
+  layers: Layer[]
+  /** Path of the screenshot on the top plate. */
+  image: string
+  class?: string
+}
+
+const { id, layers, image, class: className } = Astro.props
+const src = createSitePublishing().publicPath(image)
+
+/*
+ * A plate is 520 by 330 in its own space. Tilting maps it to a diamond whose
+ * left corner sits at x = 2, so the leader lines can meet it.
+ */
+const WIDTH = 520
+const HEIGHT = 330
+const THICKNESS = 14
+const GAP = 156
+const TILT = { x: 0.86, y: 0.3 }
+const origin = { x: 2 + HEIGHT * TILT.x, y: 4 }
+const corner = (u: number, v: number) => ({
+  x: origin.x + (u - v) * TILT.x,
+  y: origin.y + (u + v) * TILT.y,
+})
+const left = corner(0, HEIGHT)
+const front = corner(WIDTH, HEIGHT)
+const right = corner(WIDTH, 0)
+const side = (from: typeof left, to: typeof left) =>
+  `M${from.x} ${from.y}L${to.x} ${to.y}v${THICKNESS}L${from.x} ${from.y + THICKNESS}Z`
+const stack = layers.map((layer, index) => ({ layer, index })).reverse()
+---
+
+<svg
+  class:list={['cutaway', className]}
+  viewBox="0 0 736 744"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={`${id}-face`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--plate-lit)"></stop>
+      <stop offset="1" stop-color="var(--plate-shade)"></stop>
+    </linearGradient>
+  </defs>
+  {
+    stack.map(({ layer, index }) => (
+      <g transform={`translate(0 ${index * GAP})`}>
+        <g class="gather" style={`--from-middle: ${1.5 - index}`}>
+          <g class="part" style={`--from-middle: ${1.5 - index}`}>
+            {index < layers.length - 1 && (
+              <g class="axis">
+                <path
+                  d={[left, front, right]
+                    .map(({ x, y }) => `M${x} ${y + THICKNESS}V${y + GAP}`)
+                    .join('')}
+                />
+              </g>
+            )}
+            <g class="plate" data-plate={index}>
+              <path class="edge-lit" d={side(left, front)} />
+              <path class="edge-shade" d={side(front, right)} />
+              <g
+                transform={`matrix(${TILT.x} ${TILT.y} ${-TILT.x} ${TILT.y} ${origin.x} ${origin.y})`}
+              >
+                <rect
+                  width={WIDTH}
+                  height={HEIGHT}
+                  fill={`url(#${id}-face)`}
+                />
+                {layer.art ? (
+                  <g class="art">
+                    <PlateArt art={layer.art} />
+                  </g>
+                ) : (
+                  <image
+                    href={src}
+                    width={WIDTH}
+                    height={HEIGHT}
+                    preserveAspectRatio="xMidYMin slice"
+                  />
+                )}
+                <rect class="rim" width={WIDTH} height={HEIGHT} />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .cutaway {
+    overflow: visible;
+    width: 100%;
+    height: auto;
+  }
+
+  .edge-lit {
+    fill: var(--edge-lit);
+  }
+
+  .edge-shade {
+    fill: var(--edge-shade);
+  }
+
+  .axis path,
+  .rim,
+  .art :global(*) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.75;
+  }
+
+  .axis path {
+    stroke-width: 1.25;
+    opacity: 0.7;
+  }
+
+  .art :global(.solid) {
+    fill: var(--plate);
+  }
+
+  .art :global(.path) {
+    stroke: var(--brass-fill);
+    stroke-width: 4;
+  }
+
+  .art :global(.brass) {
+    fill: var(--brass-fill);
+    stroke: var(--brass-fill);
+  }
+
+  image {
+    filter: brightness(var(--screen-brightness));
+  }
+
+  .rim {
+    transition: stroke 300ms var(--ease-out);
+  }
+
+  .plate {
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .plate:global([data-active]) {
+    transform: translateY(-16px);
+  }
+
+  .plate:global([data-active]) .rim {
+    stroke: var(--brass);
+    stroke-width: 3;
+  }
+
+  /* The product comes apart once when it appears... */
+  .part {
+    animation: come-apart 1400ms var(--ease-out);
+  }
+
+  .axis path {
+    animation: draw-axis 900ms 500ms var(--ease-out) backwards;
+  }
+
+  /* ...and closes again as it scrolls away. */
+  @supports (animation-timeline: view()) {
+    .cutaway {
+      view-timeline: --cutaway block;
+    }
+
+    .gather {
+      animation: close-up linear both;
+      animation-timeline: --cutaway;
+      animation-range: exit 10% exit 95%;
+    }
+
+    .axis {
+      animation: fade-axis linear both;
+      animation-timeline: --cutaway;
+      animation-range: exit 5% exit 25%;
+    }
+  }
+
+  @keyframes come-apart {
+    from {
+      transform: translateY(calc(var(--from-middle) * 128px));
+    }
+  }
+
+  @keyframes draw-axis {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-axis {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes close-up {
+    to {
+      transform: translateY(calc(var(--from-middle) * 120px));
+    }
+  }
+</style>
