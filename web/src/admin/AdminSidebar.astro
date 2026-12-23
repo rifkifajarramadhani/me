@@ -5,6 +5,7 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
+  Palette,
   X,
 } from 'lucide-react'
 import AdminIcon from './AdminIcon.astro'
@@ -12,6 +13,7 @@ import AdminIcon from './AdminIcon.astro'
 const links = [
   { href: '/admin/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/posts/', label: 'Posts', icon: FileText },
+  { href: '/admin/appearance/', label: 'Appearance', icon: Palette },
   { href: '/', label: 'View portfolio', icon: Globe },
 ]
 const pathname = Astro.url.pathname.replace(/\/?$/, '/')

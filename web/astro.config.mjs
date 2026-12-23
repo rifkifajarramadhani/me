@@ -16,6 +16,10 @@ const adminRoutes = [
     pattern: '/admin/posts/edit',
     entrypoint: './src/admin/posts/Editor.astro',
   },
+  {
+    pattern: '/admin/appearance',
+    entrypoint: './src/admin/appearance/Appearance.astro',
+  },
 ]
 
 // The admin CSP allows only same-origin script files, so Astro must never

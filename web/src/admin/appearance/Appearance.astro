@@ -1,0 +1,87 @@
+---
+import { ExternalLink } from 'lucide-react'
+import AdminIcon from '../AdminIcon.astro'
+import AdminWorkspace from '../AdminWorkspace.astro'
+import { themePath } from '@/lib/site-theme'
+import { DEFAULT_SITE_THEME, SITE_THEMES } from '@/themes'
+import stylesheet from './appearance.css?url'
+---
+
+<AdminWorkspace
+  title="Appearance"
+  path="~/portfolio/admin/appearance"
+  stylesheet={stylesheet}
+>
+  <Fragment slot="head">
+    <script>
+      import './appearance'
+    </script>
+  </Fragment>
+
+  <p class="theme-intro">
+    Choose the design visitors see. Switching needs no deploy, and you can
+    switch back at any time.
+  </p>
+
+  <p id="theme-loading" role="status">Loading themes…</p>
+  <div id="theme-error" hidden>
+    <p role="alert">Could not load the live theme.</p>
+    <button id="theme-retry" type="button">Try again</button>
+  </div>
+
+  <div id="theme-results" data-default-theme={DEFAULT_SITE_THEME} hidden>
+    <p id="theme-missing" class="theme-notice" hidden>
+      The saved theme <strong id="theme-missing-id"></strong> is not in this
+      build, so visitors see the default.
+    </p>
+
+    <ul class="theme-list" role="list">
+      {
+        SITE_THEMES.map(({ id, name, description }) => (
+          <li class="theme-row" data-theme-id={id} data-theme-name={name}>
+            <div class="theme-details">
+              <h2 id={`theme-${id}`} tabindex="-1">
+                {name}
+              </h2>
+              <p>{description}</p>
+              <p class="theme-previews">
+                <a href={themePath(id)} target="_blank" rel="noopener">
+                  Preview home
+                  <span class="visually-hidden">in {name}, opens a new tab</span>
+                  <AdminIcon icon={ExternalLink} size={14} />
+                </a>
+                <a href={themePath(id, '/blog/')} target="_blank" rel="noopener">
+                  Preview blog
+                  <span class="visually-hidden">in {name}, opens a new tab</span>
+                  <AdminIcon icon={ExternalLink} size={14} />
+                </a>
+              </p>
+            </div>
+            <div class="theme-state">
+              <span class="theme-live" hidden>Live</span>
+              <button
+                type="button"
+                class="theme-activate"
+                aria-describedby={`theme-${id}`}
+                hidden
+              >
+                Make live
+              </button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p id="theme-status" role="status"></p>
+    <p id="theme-save-error" class="theme-notice" role="alert" hidden></p>
+    {
+      SITE_THEMES.length === 1 && (
+        <p class="theme-hint">
+          This is the only theme in this build. A new one appears here once it
+          is added to <code>web/src/themes</code> and deployed.
+        </p>
+      )
+    }
+  </div>
+</AdminWorkspace>

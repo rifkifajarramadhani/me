@@ -1,0 +1,125 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-intro {
+  max-width: 60ch;
+  font-size: 0.875rem;
+}
+
+.theme-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--hairline);
+  background: var(--surface-1);
+}
+
+.theme-row {
+  display: grid;
+  gap: 1rem 2rem;
+  padding: 1.25rem;
+}
+
+.theme-row + .theme-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.theme-details h2 {
+  width: fit-content;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.theme-details h2:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.theme-details p {
+  max-width: 60ch;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.theme-details .theme-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.theme-previews a {
+  gap: 0.5rem;
+  padding-inline: 0;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-underline-offset: 0.2em;
+}
+
+.theme-previews a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* One line height for both states, so a switch does not move the page. */
+.theme-state {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+}
+
+.theme-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.theme-live::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.theme-activate[aria-disabled='true'] {
+  color: var(--ink-muted);
+  border-color: var(--hairline);
+  cursor: wait;
+}
+
+#theme-status,
+.theme-hint {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+}
+
+/* Stays rendered while empty, so screen readers announce its first message. */
+#theme-status:empty {
+  margin: 0;
+}
+
+.theme-notice {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warning);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 40rem) {
+  .theme-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
