@@ -14,6 +14,8 @@ import { AdminPostsController } from './posts/admin-posts.controller'
 import { PublicPostsController } from './posts/public-posts.controller'
 import { PostsRepository } from './posts/posts.repository'
 import { PostsService } from './posts/posts.service'
+import { SiteThemeController } from './site-theme/site-theme.controller'
+import { SiteThemeRepository } from './site-theme/site-theme.repository'
 
 @Module({
   controllers: [
@@ -22,6 +24,7 @@ import { PostsService } from './posts/posts.service'
     GitHubActivityController,
     AdminPostsController,
     PublicPostsController,
+    SiteThemeController,
   ],
   providers: [
     CmsConfig,
@@ -32,6 +35,7 @@ import { PostsService } from './posts/posts.service'
     Database,
     PostsRepository,
     PostsService,
+    SiteThemeRepository,
     { provide: APP_GUARD, useClass: OwnerGuard },
   ],
 })

@@ -20,4 +20,9 @@ export const MIGRATIONS: readonly string[] = [
     CHECK (status NOT IN ('scheduled', 'published') OR published_at IS NOT NULL)
   );
   CREATE INDEX posts_status_published_at ON posts (status, published_at);`,
+  `CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );`,
 ]
